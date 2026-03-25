@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Consumer App</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      text-align: center;
+    }
+    .card {
+      background: white;
+      margin: 10px auto;
+      padding: 10px;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 5px 10px;
+      margin-top: 5px;
+      cursor: pointer;
+    }
+    input {
+      margin: 5px;
+      padding: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🍔 Consumer App</h1>
+
+<button onclick="loadStores()">Cargar tiendas</button>
+
+<div id="stores"></div>
+
+<h2>Productos</h2>
+<div id="products"></div>
+
+<h2>Crear Pedido</h2>
+<input id="consumerId" placeholder="Tu userId"><br>
+<input id="productId" placeholder="ProductId"><br>
+<button onclick="createOrder()">Crear Pedido</button>
+
+<script>
+const API = "http://localhost:3000";
+
+async function loadStores() {
+  const res = await fetch(API + "/stores");
+  const data = await res.json();
+
+  const container = document.getElementById("stores");
+  container.innerHTML = "";
+
+  data.forEach(store => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerText = store.name;
+
+    div.onclick = () => loadProducts(store.id);
+
+    container.appendChild(div);
+  });
+}
+
+async function loadProducts(storeId) {
+  const res = await fetch(API + "/products/store/" + storeId);
+  const data = await res.json();
+
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+
+  data.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <b>${p.name}</b><br>
+      $${p.price}<br>
+      <button onclick="selectProduct('${p.id}')">Seleccionar</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function selectProduct(id) {
+  document.getElementById("productId").value = id;
+}
+
+async function createOrder() {
+  const consumerId = document.getElementById("consumerId").value;
+  const productId = document.getElementById("productId").value;
+
+  await fetch(API + "/orders", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      consumerId,
+      storeId: "4888ea7b-a6d5-4461-b91e-e5fc4bc3cf38",
+      items: [{ productId, quantity: 1 }]
+    })
+  });
+
+  alert("Pedido creado ");
+}
+</script>
+
+</body>
+</html>
